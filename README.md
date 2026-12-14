@@ -8,6 +8,8 @@
 <p align="center"><b>Engineering drawing + 3D model in. A checked machining plan and CNC G-code out.</b><br>
 AI proposes the plan, you approve it, tested code writes and checks every move.</p>
 
+<p align="center"><a href="https://millhand.up.railway.app"><b>Try it live</b></a>: click <i>Try an example part</i>, no files needed.</p>
+
 <!-- Demo: record ~30 s (upload, review, approve, toolpaths, setup sheet), save as docs/demo.gif, then remove this comment's arrows to show it:
 <p align="center"><img src="docs/demo.gif" width="900" alt="MillHand demo"></p>
 -->
@@ -26,6 +28,38 @@ choosing tools, writing the G-code and checking it, by hand. MillHand does that 
    anything you want, or ask it to revise.
 3. **Get the programs.** Fixed, tested rules write the G-code for your machine's control (Haas, Fanuc, LinuxCNC,
    Grbl), in mm or inch, plus a printable setup sheet: stock, workholding, where to set zero, tools, cycle time.
+
+## A real part, start to finish
+
+An exhaust flange: a drawing and a STEP model in, a checked program out.
+
+| The AI's plan, ready to review | Toolpaths, colored by what they do |
+|---|---|
+| ![Flange plan](docs/screenshots/flange-review.png) | ![Flange toolpaths](docs/screenshots/flange-toolpaths.png) |
+
+What the AI did with the drawing:
+
+- **Chose how to make each hole.** The Ø9.1 holes have no matching drill, so they're milled. The Ø42.86 bores are
+  bigger than any end mill, so they're cleared as round pockets.
+- **Caught the drawing and model disagreeing** on the overall width (117.38 vs 117.45 mm) and noted it's inside the
+  ±0.1 tolerance.
+- **Followed the notes:** a 0.5 mm edge break on every top edge and the part number engraved where the drawing says.
+- **Said what it left out:** the bottom edges would need the part flipped just to deburr, so it suggests doing those
+  by hand.
+- **Asked about real judgment calls**, like whether a Ø9 drill would do for the Ø9.1 holes (it sits right on the
+  tolerance limit).
+
+Then the programs: about 7 minutes, 6 tool changes, no gouges and no rapids into material. The setup sheet tells the
+operator how to hold the blank and where to set zero. The same G-code loaded in CutViewer, a separate G-code
+simulator, shows the same toolpaths.
+
+| Printable setup sheet | The program in CutViewer |
+|---|---|
+| ![Setup sheet](docs/screenshots/flange-setup-sheet.png) | ![CutViewer](docs/screenshots/flange-cutviewer.png) |
+
+<sub>Flange model and drawing by Michael Klotz, used with permission.</sub>
+
+## More of the app
 
 | Review the plan | Toolpaths, colored by what they do |
 |---|---|
@@ -74,8 +108,11 @@ person approves it.
   expanded), ASCII-safe comments, metric or inch.
 - **Agent design:** read-only inspection tools, a strict `submit_plan` schema, human-in-the-loop revisions returned
   as the tool result, prompt caching on the drawing, and rules that keep the plan to what the drawing calls for.
-- **Evals + CI:** 56 scored test cases on known parts (holes, pockets, threads, second side, gouges, stock
-  simulation) run on every push.
+- **Plans can't promise what the shop can't make:** a hole with no matching drill, a tool too short or engraving
+  off the part blocks approval with the reason, instead of quietly going missing from the program.
+- **Evals + CI:** 68 scored checks on 6 parts with known answers (holes, pockets, threads, second side, gouges,
+  stock simulation) run on every push. Every part that exposes a bug becomes a permanent test.
+- **Private by default:** each visitor only sees their own jobs; the live example costs no API calls.
 
 ### Stack
 
